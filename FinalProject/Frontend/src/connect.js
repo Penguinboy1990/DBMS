@@ -41,39 +41,36 @@ pool.getConnection()
 // Functions to interact with the Database
 
 // Get the password and salt from a Database
-async function getPasswordHash(username) {
-    console.log("Getting Password Hash");
+async function getPassword(email) {
+    console.log("Getting Password");
     try{
         //execute an SQL query to retrieve the password_hash and salt
         const [rows] = await pool.execute(
-            `SELECT password_hash, salt 
-            FROMusersWHERE username = ?`, 
-            [username]);
+            `SELECT password
+            FROM organizer WHERE email = ?`, 
+            [email]);
         
         //if no user is found, return null
         if (rows.length == 0) return null;
 
         //return the password_hash and salt from the found user record
         console.log(rows[0])
-        return{
-            password_hash: rows[0].password_hash,
-            salt: rows[0].salt
-        };
+        return{password: rows[0].password,};
     }catch (err){
-        console.error("Password Hash Error:", err);
+        console.error("Password Error:", err);
         return -1;
     }
 }
 
 //Add a new user to the database
-async function createUser(username, password_hash, salt, email){
+async function createUser(name, phone, email, password){
     console.log("Creating User");
     try{
         //execute an SQL query to add anew user with usrnm, pswd, salt, and email
         const [result] = await pool.execute(
-            `INSERT INTO users (username, password_hash, salt, email) 
+            `INSERT INTO organizer (name, phone, email, password) 
             VALUES (?, ?, ?, ?)`, 
-            [username, password_hash, salt, email]);
+            [name, phone, email, password]);
 
         return result.insertID;
 
@@ -89,8 +86,8 @@ async function getUserByID(userID){
     try{
         //execute an SQL query that selects userID, username, and email for a specific userID
         const [rows] = await pool.execute(
-            `SELECT userID, username
-            FROM user 
+            `SELECT userID, email
+            FROM organizer 
             WHERE userID = ?`, 
             [userID]);
         //if found, the first row is returned
@@ -102,13 +99,13 @@ async function getUserByID(userID){
     }
 }
 
-async function getUserID(username) {
+async function getUserID(email) {
     try{
         const [rows] = await pool.execute(
             `SELECT userID
-            FROM user 
-            WHERE username = ?`, 
-            [username]);
+            FROM organizer 
+            WHERE email = ?`, 
+            [email]);
         return rows[0] || null;
     }catch (err){
         console.error("Get User Error:", err);
@@ -116,4 +113,4 @@ async function getUserID(username) {
     }
 }
 
-module.exports = { getPasswordHash, createUser, getUserByID, getUserID }
+module.exports = { getPassword, createUser, getUserByID, getUserID }

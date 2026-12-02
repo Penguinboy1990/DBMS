@@ -3,7 +3,6 @@ Database Management Systems
 12/04/2026
 Final Project*/
 
-const crypto = require('crypto')
 const connect = require('./connect.js');
 
 async function loginFunction(req, res, next) {
@@ -30,12 +29,7 @@ async function loginFunction(req, res, next) {
         return res.status(401).json({ error: 'Invalid username or password.' });
     }
 
-    // Get the stored hashed password and salt
-    const { password_hash, salt } = await connect.getPasswordHash(username);
-
-    // Hash the inputted password
-    const inputHash = hashInputtedPassword(password, salt);
-
+    
     // Check if the password is incorrect
     if(inputHash != password_hash) {
         return res.status(401).json({ error: 'Invalid username or password.' });
@@ -155,22 +149,12 @@ function validateEmail(email) {
     return pattern.test(email)
 }
 
-// Hash a password and generate a salt
-function hashNewPassword(password) {
-    const salt = crypto.randomBytes(16).toString('hex');
 
-    const hash = crypto.scryptSync(password, salt, 80).toString('hex');
 
-    return { salt, hash };
-}
 
-// Hash a password with a given salt
-function hashInputtedPassword(password, salt) {
-    return crypto.scryptSync(password, salt, 80).toString('hex');
-}
 
 // Check if a password matches the hash in the DB
-function verifyPassword(password, salt, hash) {
+function verifyPassword(password) {
     const hashedPassword = crypto.scryptSync(password, salt, 80).toString('hex');
     return hashedPassword === hash;
 }

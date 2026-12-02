@@ -155,8 +155,9 @@ if (user) {
 </head>
 <body>
   <div class="topnav">
-    <a class="active" href="/">Home</a>
+    <a href="/">Home</a>
     <a class="active" href="/create">Create Event</a>
+    <a href="/browse">Browse Events</a>
     <a href="/login">Login</a>
 
     <div class="banner-user">
@@ -195,16 +196,18 @@ if (user) {
 
       <div class="field">
         <label for="category">Category</label>
-        <input type="category" id="psw2" name="psw2" placeholder="Choose Event Category" required>
-        <span id="categoryError2" class="error"></span>
+        <select name="category" id="car-select" required>
+          <option value="" selected>--Please Choose a Category--</option>
+          <option value="party">Party</option>
+          <option value="fair">Fair</option>
+          <option value="convention">Convention</option>
+          <option value="pop-up market">Pop-Up Market</option>
+          <option value="other">Other</option>
+        </select>
       </div>
 
       <div class="actions-row">
         <button type="submit">Create Event</button>
-        <label class="remember-label">
-          <input type="checkbox" name="remember" checked>
-          Remember me
-        </label>
       </div>
 
        
@@ -214,8 +217,8 @@ if (user) {
     <button type="submit" onclick="location.href='login'" style="display:inline-block; background-color:blanchedalmond">
         Login
     </button>
-    <button type="submit" onclick="location.href='placeholder'" style="display:inline-block; background-color:blanchedalmond">
-        placeholder
+    <button type="submit" onclick="location.href='create'" style="display:inline-block; background-color:blanchedalmond">
+        Create Event
     </button>
     </div>
 </body>

@@ -172,23 +172,24 @@ Final Project* -->
 <body>
   <div class="topnav">
     <a href="/">Home</a>
-    <a href="/placeholder">placeholder</a>
+    <a href="/create">Create Event</a>
+    <a href="/browse">Browse Events</a>
     <a class="active" href="/login">Login</a>
 
     <div class="banner-user">
-      Logged in as <span id="usernameDisplay"></span>
+      Logged in as <span id="nameDisplay"></span>
       <script>
-        const username = localStorage.getItem("username");
-        document.getElementById("usernameDisplay").innerText = username? username : "guest";
+        const name = localStorage.getItem("name");
+        document.getElementById("nameDisplay").innerText = name? name : "guest";
       </script>
     </div>
   </div>
   <div class="wrapper">
     <form id="RegisterForm" class="form-card" action="/login" method="post">
       <div class="field">
-        <label for="uname">Username</label>
-        <input type="text" id="uname" name="uname" placeholder="Enter Username" required>
-        <span id="userError" class="error"></span>
+        <label for="email">Email</label>
+        <input type="text" id="email" name="email" placeholder="Enter Email" required>
+        <span id="emailError" class="error"></span>
       </div>
  
       <div class="field">
@@ -214,18 +215,14 @@ Final Project* -->
   </div>
 
   <script>
-    function validateUsername(username) {
-      if (username === "") {
-        return "Username cannot be empty";
+    function validateEmail(email) {
+      if (email === "") {
+        return "Email cannot be empty";
       }
 
-      if (username.length < 8 || username.length > 40) {
-        return "Username must be between 8 and 40 characters";
-      }
-
-      const alphaNum = /^[A-Za-z0-9][A-Za-z0-9 _-]*$/;
-      if (!alphaNum.test(username)) {
-        return "Username must be alphanumeric and may include spaces, hyphens, and underscores (not at start)";
+      const pattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+      if (!pattern.test(email)) {
+        return "Invalid email address";
       }
 
       return "";
@@ -251,14 +248,14 @@ Final Project* -->
       let valid = true;
 
       // Clear previous errors
-      document.getElementById("userError").innerText = "";
+      document.getElementById("emailError").innerText = "";
       document.getElementById("pswError1").innerText = "";
 
-      // Username
-      const username = document.getElementById("uname").value.trim();
-      const userErr = validateUsername(username);
-      if (userErr !== "") {
-        document.getElementById("userError").innerText = userErr;
+      // email
+      const email = document.getElementById("email").value.trim();
+      const emailErr = validateemail(email);
+      if (emailErr !== "") {
+        document.getElementById("emailError").innerText = userErr;
         valid = false;
       }
 
