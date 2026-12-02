@@ -78,6 +78,9 @@ app.get("/placeholder", async (req, res) => {
     await readAndServe("./pages/placeholder.html", res);
 });
 
+app.get("/create", async (req, res) => {
+    await readAndServe("./pages/create.html", res);
+});
 //******************************************************************************
 //*** This routing table handles all the POST requests from the browser
 //******************************************************************************
@@ -90,6 +93,9 @@ app.post("/register", async (req, res, next) => {
     return await login.registerFunction(req, res, next)
 });
 
+app.post("/create", async (req, res, next) => {
+    return await create.createEventFunction(req, res, next) // Needs to be made
+});
 // --- Global Error Handler Middleware ---
 // Kept as a fallback for non-route-specific errors or errors passed by next()
 app.use((err, req, res, next) => {

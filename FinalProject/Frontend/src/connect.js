@@ -47,7 +47,7 @@ async function getPasswordHash(username) {
         //execute an SQL query to retrieve the password_hash and salt
         const [rows] = await pool.execute(
             `SELECT password_hash, salt 
-            FROM user WHERE username = ?`, 
+            FROMusersWHERE username = ?`, 
             [username]);
         
         //if no user is found, return null
@@ -71,7 +71,7 @@ async function createUser(username, password_hash, salt, email){
     try{
         //execute an SQL query to add anew user with usrnm, pswd, salt, and email
         const [result] = await pool.execute(
-            `INSERT INTO user (username, password_hash, salt, email) 
+            `INSERT INTO users (username, password_hash, salt, email) 
             VALUES (?, ?, ?, ?)`, 
             [username, password_hash, salt, email]);
 

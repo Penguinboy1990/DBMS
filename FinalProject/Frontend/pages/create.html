@@ -1,0 +1,222 @@
+<!-- Write your comments here*James Letts
+Database Management Systems
+12/04/2026
+Final Project* -->
+<html>
+<script>
+const params = new URLSearchParams(window.location.search);
+const user = params.get("user");
+
+if (user) {
+    localStorage.setItem("username", user);
+}
+</script>
+<head>
+  <meta charset="UTF-8">
+  <title>Register</title>
+  <style>
+    body {
+      background-color: maroon;
+      margin: 0;
+      font-family: Arial, sans-serif;
+    }
+      /* Add a black background color to the top navigation */
+  .topnav {
+    width: auto;
+    padding: 0px 10px;
+    color: #f5f5f5;
+    
+    border-bottom: 1px solid #ccc;
+    
+    display: flex;
+    justify-content: left;
+    align-items: normal;
+    
+    font-family: Arial, sans-serif;
+    font-size: 1rem;
+
+    background-color:rgb(163, 124, 26);
+    overflow: hidden;
+  }
+
+  /* Style the links inside the navigation bar */
+  .topnav a {
+    float: left;
+    color: #ffffff;
+    text-align: center;
+    padding: 14px 16px;
+    text-decoration: none;
+    font-size: 17px;
+  }
+
+/* Change the color of links on hover */
+  .topnav a:hover {
+    background-color: blanchedalmond;
+    color: black;
+  }
+
+/* Add a color to the active/current link */
+  .topnav a.active {
+    background-color: goldenrod;
+    color: rgb(255, 255, 255);
+  }
+
+  .banner-user {
+      color: #f2f2f2;
+      font-size: 0.95rem;
+      display: flex;
+      margin-left: auto;
+      flex-direction: column;     
+      justify-content: center;     
+      align-items: center;         
+  }
+
+  .banner-user span{
+    margin-left: 4px; 
+  }
+
+    .wrapper {
+      height: 100vh;
+      display: flex;
+      justify-content: center;   /* center vertically */
+      align-items: center;       /* center horizontally */
+    }
+
+    .form-card {
+      padding: 20px 24px;
+      border: 10px solid goldenrod;
+      border-radius: 6px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      min-width: 320px;
+      background: blanchedalmond;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      margin-bottom: 4px;
+      font-weight: bold;
+    }
+
+    .field input[type="text"],
+    .field input[type="password"] {
+      padding: 6px 8px;
+      font-size: 14px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+
+    .error {
+      color: red;
+      font-size: 0.85rem;
+      margin-top: 4px;
+      min-height: 1em; /* keeps layout stable even when empty */
+    }
+
+    .actions-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 8px;
+    }
+
+    button[type="submit"] {
+      padding: 6px 14px;
+      font-size: 14px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      background: #007bff;
+      color: #fff;
+    }
+
+    button[type="submit"]:hover {
+      background: #0056b3;
+    }
+
+    .remember-label {
+      display: flex;
+      align-items: center;
+      font-size: 0.9rem;
+      gap: 4px;
+    }
+
+    .login-link {
+      margin-top: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="topnav">
+    <a class="active" href="/">Home</a>
+    <a class="active" href="/create">Create Event</a>
+    <a href="/login">Login</a>
+
+    <div class="banner-user">
+      Logged in as <span id="usernameDisplay"></span>
+      <script>
+        const username = localStorage.getItem("username");
+        document.getElementById("usernameDisplay").innerText = username? username : "guest";
+      </script>
+    </div>
+  </div>
+  <div class="wrapper">
+    <form id="RegisterForm" class="form-card" action="/create" method="post">
+      <div class="field">
+        <label for="uname">Title</label>
+        <input type="text" id="uname" name="uname" placeholder="Enter Event Title" required>
+        <span id="eventError" class="error"></span>
+      </div>
+
+      <div class="field">
+        <label for="building_location">Location</label>
+        <input type="text" id="building_location" name="building_location" placeholder="Enter Event Address" required>
+        <span id="building_locationError" class="error"></span>
+      </div>
+
+      <div class="field">
+        <label for="startTime">Start Time</label>
+        <input type="Time_of_Event" id="startTime" name="startTime" placeholder="Enter Event's Start Time" required>
+        <span id="startTimeError1" class="error"></span>
+      </div>
+
+      <div class="field">
+        <label for="date">Date</label>
+        <input type="date" id="psw2" name="psw2" placeholder="Enter Date of Event" required>
+        <span id="dateError2" class="error"></span>
+      </div>
+
+      <div class="field">
+        <label for="category">Category</label>
+        <input type="category" id="psw2" name="psw2" placeholder="Choose Event Category" required>
+        <span id="categoryError2" class="error"></span>
+      </div>
+
+      <div class="actions-row">
+        <button type="submit">Create Event</button>
+        <label class="remember-label">
+          <input type="checkbox" name="remember" checked>
+          Remember me
+        </label>
+      </div>
+
+       
+    </form>
+  </div>
+<div class="container">
+    <button type="submit" onclick="location.href='login'" style="display:inline-block; background-color:blanchedalmond">
+        Login
+    </button>
+    <button type="submit" onclick="location.href='placeholder'" style="display:inline-block; background-color:blanchedalmond">
+        placeholder
+    </button>
+    </div>
+</body>
+</html>
