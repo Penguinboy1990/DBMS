@@ -9,8 +9,8 @@ if (user) {
 </script>
 <style>
   body {
-    color: blanchedalmond;  
-    background-color: maroon;
+    color: lightskyblue;  
+    background-color: darkmagenta;
     margin: 0;
     font-family: Arial, sans-serif;
   }
@@ -42,14 +42,14 @@ if (user) {
 
 /* Change the color of links on hover */
   .topnav a:hover {
-    background-color: blanchedalmond;
+    background-color: lightskyblue;
     color: black;
   }
 
 /* Add a color to the active/current link */
   .topnav a.active {
     background-color: goldenrod;
-    color: blanchedalmond;
+    color: white;
   }
 
   .banner-user {
@@ -73,10 +73,10 @@ if (user) {
     <a href="/login">Login</a>
 
     <div class="banner-user">
-      Logged in as <span id="usernameDisplay"></span>
+      Logged in as <span id="nameDisplay"></span>
       <script>
-        const username = localStorage.getItem("username");
-        document.getElementById("usernameDisplay").innerText = username? username : "guest";
+        const name = localStorage.getItem("name");
+        document.getElementById("nameDisplay").innerText = name? name : "guest";
       </script>
     </div>
   </div>

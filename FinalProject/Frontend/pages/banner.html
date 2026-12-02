@@ -32,14 +32,14 @@ Final Project*/
 
 /* Change the color of links on hover */
   .topnav a:hover {
-    background-color: blanchedalmond;
+    background-color: lightskyblue;
     color: black;
   }
 
 /* Add a color to the active/current link */
   .topnav a.active {
     background-color: goldenrod;
-    color: rgb(0, 0, 0);
+    color: white;
   }
 
   .banner-user {
@@ -59,15 +59,15 @@ Final Project*/
   </style>
   <div class="topnav">
     <a href="/">Home</a>
-    <a href="/placeholder">placeholder</a>
+    <a href="/create">Create Event</a>
     <a href="/browse">Browse Events</a>
     <a class="active" href="/login">Login</a>
 
     <div class="banner-user">
-      Logged in as <span id="usernameDisplay"></span>
+      Logged in as <span id="nameDisplay"></span>
       <script>
-        const username = localStorage.getItem("username");
-        document.getElementById("usernameDisplay").innerText = username? username : "guest";
+        const name = localStorage.getItem("name");
+        document.getElementById("nameDisplay").innerText = name? name : "guest";
       </script>
     </div>
   </div>

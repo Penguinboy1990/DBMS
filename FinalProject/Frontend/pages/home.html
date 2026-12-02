@@ -13,11 +13,18 @@ if (user) {
 </script>
 <style>
   body {
-    color: blanchedalmond;  
-    background-color: magenta;
+    color: gold;  
+    background-color: darkmagenta;
     margin: 0;
     font-family: Arial, sans-serif;
   }
+  .wrapper {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;   /* center vertically */
+      align-items: center;       /* center horizontally */
+    }
   .topnav {
     width: auto;
     padding: 0px 10px;
@@ -46,14 +53,14 @@ if (user) {
 
 /* Change the color of links on hover */
   .topnav a:hover {
-    background-color: blanchedalmond;
+    background-color: lightskyblue;
     color: black;
   }
 
 /* Add a color to the active/current link */
   .topnav a.active {
     background-color: goldenrod;
-    color: blanchedalmond;
+    color: white;
   }
 
   .banner-user {
@@ -78,26 +85,31 @@ if (user) {
     <a href="/login">Login</a>
 
     <div class="banner-user">
-      Logged in as <span id="usernameDisplay"></span>
+      Logged in as <span id="nameDisplay"></span>
       <script>
-        const username = localStorage.getItem("username");
-        document.getElementById("usernameDisplay").innerText = username? username : "guest";
+        const name = localStorage.getItem("name");
+        document.getElementById("nameDisplay").innerText = name? name : "guest";
       </script>
     </div>
   </div>
-<h1>
+<div class="wrapper">
+  <h1>
     This is our Home
-</h1>
-<p>
-    Dont track in dirt.
-</p>
-<div class="container">
-    <button type="submit" onclick="location.href='login'" style="display:inline-block; background-color:blanchedalmond">
+  </h1>
+  <p>
+    Don't Track Dirt
+  </p>
+  <p>
+  <div class="container">
+    <button type="submit" onclick="location.href='login'" style="display:inline-block; background-color:lightskyblue">
         Login
     </button>
-    <button type="submit" onclick="location.href='placeholder'" style="display:inline-block; background-color:blanchedalmond">
+    <button type="submit" onclick="location.href='placeholder'" style="display:inline-block; background-color:lightskyblue">
         placeholder
     </button>
-    </div>
+  </div>
+  </p>
+</div>
+
 </body>
 </html>
