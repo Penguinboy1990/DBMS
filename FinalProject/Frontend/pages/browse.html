@@ -7,8 +7,8 @@ Final Project* -->
 const params = new URLSearchParams(window.location.search);
 const user = params.get("user");
 
-if (user) {
-    localStorage.setItem("username", user);
+if (email) {
+    localStorage.setItem("email", email);
 }
 </script>
 <head>
@@ -16,6 +16,7 @@ if (user) {
   <title>Register</title>
   <style>
     body {
+      color: gold;
       background-color: darkmagenta;
       margin: 0;
       font-family: Arial, sans-serif;
@@ -76,8 +77,10 @@ if (user) {
   }
 
     .wrapper {
+      
       height: 100vh;
       display: flex;
+      flex-direction: column;
       justify-content: center;   /* center vertically */
       align-items: center;       /* center horizontally */
     }
@@ -129,12 +132,12 @@ if (user) {
       border: none;
       border-radius: 4px;
       cursor: pointer;
-      background: #007bff;
+      background: darkblue;
       color: #fff;
     }
 
     button[type="submit"]:hover {
-      background: #0056b3;
+      background: blue;
     }
 
     .remember-label {
@@ -150,6 +153,13 @@ if (user) {
       align-items: center;
       justify-content: center;
       gap: 4px;
+    }
+    .box{
+      padding: 20px 24px;
+      border: 10px solid goldenrod;
+      border-radius: 6px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      background: lightskyblue;
     }
   </style>
 </head>
@@ -169,11 +179,17 @@ if (user) {
     </div>
   </div>
   <div class="wrapper">
-    <form id="EventContainer" class="form-card" action="/browse" method="post">
-      
-
-       
-    </form>
+    <h1>
+      Select Browse Type
+    </h1>
+    <div class="box">
+      <button type="submit" onclick="location.href='browse/public'" style="display:inline-block;">
+        All Events
+      </button>
+      <button type="submit" onclick="location.href='browse/personal'" style="display:inline-block;">
+        Your Events
+      </button>
+    </div>
   </div>
 
 </body>

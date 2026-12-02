@@ -66,7 +66,7 @@ async function getPassword(email) {
 async function createUser(name, phone, email, password){
     console.log("Creating User");
     try{
-        //execute an SQL query to add anew user with usrnm, pswd, salt, and email
+        //execute an SQL query to add a new user with name, phone, email, and pswd
         const [result] = await pool.execute(
             `INSERT INTO organizer (name, phone, email, password) 
             VALUES (?, ?, ?, ?)`, 

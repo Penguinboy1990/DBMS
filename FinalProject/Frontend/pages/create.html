@@ -16,6 +16,7 @@ if (user) {
   <title>Register</title>
   <style>
     body {
+      color: gold;
       background-color: darkmagenta;
       margin: 0;
       font-family: Arial, sans-serif;
@@ -78,6 +79,7 @@ if (user) {
     .wrapper {
       height: 100vh;
       display: flex;
+      flex-direction: column;
       justify-content: center;   /* center vertically */
       align-items: center;       /* center horizontally */
     }
@@ -169,6 +171,9 @@ if (user) {
     </div>
   </div>
   <div class="wrapper">
+    <h1>
+      Enter Event Info
+    </h1>
     <form id="RegisterForm" class="form-card" action="/create" method="post">
       <div class="field">
         <label for="uname">Title</label>

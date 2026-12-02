@@ -85,6 +85,14 @@ app.get("/create", async (req, res) => {
 app.get("/browse", async (req, res) => {
     await readAndServe("./pages/browse.html", res);
 });
+
+app.get("/browse/personal", async (req, res) => {
+    await readAndServe("./pages/personal.html", res);
+});
+
+app.get("/browse/public", async (req, res) => {
+    await readAndServe("./pages/public.html", res);
+});
 //******************************************************************************
 //*** This routing table handles all the POST requests from the browser
 //******************************************************************************
