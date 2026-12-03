@@ -337,6 +337,12 @@ router.delete("/events/:eventID", requireLogin, async (req, res) => {
         const eventID = req.params.eventID;
         const organizerID = req.session.organizerID;
 
+        await pool.execute(
+            `DELETE FROM guestlist
+             WHERE eventID = ?`,
+            [eventID]
+        );
+
         const [result] = await pool.execute(
             `DELETE FROM eventlist
              WHERE eventID = ? AND organizerID = ?`,
