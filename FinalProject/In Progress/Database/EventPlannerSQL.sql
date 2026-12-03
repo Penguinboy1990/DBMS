@@ -1,4 +1,8 @@
 -- Jack Saunders
+-- Database Management Systems
+-- 12/3/2026
+-- Final Project, to hold the server side data of the EventPlanner Final Project
+
 -- Set up database
 create database EventPlanner;
 use EventPlanner;
@@ -43,9 +47,7 @@ create table guestList(
     foreign key (eventID) references eventList(eventID)
 		on update cascade
 )ENGINE=InnoDB;
-drop table organizer;
-drop table eventList;
-drop table guestList;
+
 -- Testing all the tables / CSV files
 select * from organizer;
 select * from eventList;
