@@ -6,9 +6,7 @@ Final Project*/
 const connect = require('./connect.js');
 
 async function loginFunction(req, res, next) {
-    // Get Username req.body.uname
-    // Get Password req.body.psw
-    // Get cookie req.body.remember (Either 'on' or DNE)
+
     const email = req.body.email;
     const password = req.body.psw;
     const shouldRemember = req.body.remember;
@@ -21,7 +19,6 @@ async function loginFunction(req, res, next) {
         return res.status(401).json({ error: 'Invalid pass.' });
     }
 
-    // Return any unnecessary mistakes
 
     // Check if the username exists
     if (!(await connect.getUserID(email))) {
