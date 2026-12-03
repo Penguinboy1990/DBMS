@@ -1,2 +1,2 @@
-EventID,PartySize,Guests
-1,120,"Sarah Puzzone, Emily Shoemaker, Lydia Greyrose"
+GuestID,PartySize,PartyName,EventID
+1,120,Puzzone,1
