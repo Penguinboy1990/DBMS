@@ -1,0 +1,5 @@
+Be sure to do two things before trying to run:
+
+1. Only open the folder 'Frontend' in VSCode. As long as your SQL has the database in it you dont need the have the full 'FinalProject' folder open in VSCode.
+
+2. Extract 'node-modules.rar' into 'Frontend' before running. It contains the nessecary node.js modules to run everything for the application. I attempted to extract the folder itself into Github but it would not allow me.
