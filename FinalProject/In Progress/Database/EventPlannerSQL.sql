@@ -1,3 +1,4 @@
+-- Jack Saunders
 -- Set up database
 create database EventPlanner;
 use EventPlanner;
@@ -15,6 +16,8 @@ create table organizer(
     company varchar(100),
     psswrd varchar(50)
 )ENGINE=InnoDB;
+alter table organizer modify organizerID int not null auto_increment,
+  add primary key (organizerID);
 
 -- Table: eventList
 create table eventList (
@@ -28,6 +31,7 @@ create table eventList (
     maxOcc int not null,
     organizerID int,
     foreign key (organizerID) references organizer(organizerID)
+		on update cascade
 )ENGINE=InnoDB;
 
 -- Table: guestList
@@ -37,8 +41,8 @@ create table guestList(
     partyName varchar(100),
     eventID int not null,
     foreign key (eventID) references eventList(eventID)
+		on update cascade
 )ENGINE=InnoDB;
-
 drop table organizer;
 drop table eventList;
 drop table guestList;
