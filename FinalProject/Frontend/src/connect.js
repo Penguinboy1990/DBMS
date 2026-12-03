@@ -43,36 +43,35 @@ pool.getConnection()
 // Get the password and salt from a Database
 async function getPassword(email) {
     console.log("Getting Password");
-    try{
-        //execute an SQL query to retrieve the password_hash and salt
+    try {
         const [rows] = await pool.execute(
-            `SELECT password
-            FROM organizer WHERE email = ?`, 
-            [email]);
-        
-        //if no user is found, return null
-        if (rows.length == 0) return null;
-
-        //return the password_hash and salt from the found user record
-        console.log(rows[0])
-        return{password: rows[0].password,};
-    }catch (err){
+            `SELECT psswrd
+             FROM organizer
+             WHERE email = ?`,
+            [email]
+        );
+        if (rows.length === 0) {
+            return null;
+        }
+        console.log(rows);
+        return rows[0].psswrd;
+    } catch (err) {
         console.error("Password Error:", err);
         return -1;
     }
 }
 
 //Add a new user to the database
-async function createUser(name, phone, email, password){
+async function createUser(name, phone, email, company, password){
     console.log("Creating User");
     try{
         //execute an SQL query to add a new user with name, phone, email, and pswd
         const [result] = await pool.execute(
-            `INSERT INTO organizer (name, phone, email, password) 
-            VALUES (?, ?, ?, ?)`, 
-            [name, phone, email, password]);
+            `INSERT INTO organizer (organizerName, phone, email, company, psswrd) 
+            VALUES (?, ?, ?, ?, ?)`, 
+            [name, phone, email, company, password]);
 
-        return result.insertID;
+        return result;
 
     }catch (err){
         console.error("Create User Error:", err);
@@ -81,15 +80,15 @@ async function createUser(name, phone, email, password){
 }
 
 //Retrieve a user via their userID
-async function getUserByID(userID){
+async function getUserByID(organizerID){
     console.log("Getting User Via ID");
     try{
         //execute an SQL query that selects userID, username, and email for a specific userID
         const [rows] = await pool.execute(
-            `SELECT userID, email
+            `SELECT organizerID, email
             FROM organizer 
-            WHERE userID = ?`, 
-            [userID]);
+            WHERE organizerID = ?`, 
+            [organizerID]);
         //if found, the first row is returned
         //if not, null is returned
         return rows[0] || -1;
@@ -100,17 +99,60 @@ async function getUserByID(userID){
 }
 
 async function getUserID(email) {
-    try{
+    try {
         const [rows] = await pool.execute(
-            `SELECT userID
-            FROM organizer 
-            WHERE email = ?`, 
-            [email]);
-        return rows[0] || null;
-    }catch (err){
+            `SELECT organizerID
+             FROM organizer
+             WHERE email = ?`,
+            [email]
+        );
+
+        return rows[0]?.organizerID || null;
+
+    } catch (err) {
         console.error("Get User Error:", err);
         return -1;
     }
 }
+async function getName(organizerID) {
+    try {
+        const [rows] = await pool.execute(
+            `SELECT organizerName
+             FROM organizer
+             WHERE organizerID = ?`,
+            [organizerID]
+        );
 
-module.exports = { getPassword, createUser, getUserByID, getUserID }
+        return rows[0]?.organizerName || null;
+
+    } catch (err) {
+        console.error("Get User Error:", err);
+        return -1;
+    }
+}
+async function createEvent(eventName, eventTime, eventDate, itinerary, category, address, maxOcc, organizerID){
+    console.log("Creating User");
+    try{
+        //execute an SQL query to add a new user with name, phone, email, and pswd
+        const [result] = await pool.execute(
+            `INSERT INTO eventlist (eventName, eventTime, eventDate, itinerary, category, address, maxOcc, organizerID) 
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)`, 
+            [eventName, eventTime, eventDate, itinerary, category, address, maxOcc, organizerID]);
+
+        return result;
+
+    }catch (err){
+        console.error("Create User Error:", err);
+        return -1;
+    }
+}
+
+module.exports = {
+    pool,
+    getPassword,
+    createUser,
+    getUserByID,
+    getUserID,
+    getName,
+    createEvent
+};

@@ -71,7 +71,16 @@ if (user) {
       justify-content: center;     
       align-items: center;         
   }
-
+  .event-card {
+    color: black;
+    margin-bottom: 20px;
+    padding: 15px;
+    border: 2px solid goldenrod;
+    border-radius: 8px;
+    background-color: lightskyblue;
+    justify-content: center; 
+    align-items: center;
+  }  
   .banner-user span{
     margin-left: 4px; 
   }
@@ -79,7 +88,7 @@ if (user) {
     .wrapper {
       height: 100vh;
       display: flex;
-      justify-content: center;   /* center vertically */
+      flex-direction: column;
       align-items: center;       /* center horizontally */
     }
 
@@ -152,6 +161,14 @@ if (user) {
       justify-content: center;
       gap: 4px;
     }
+    .box{
+      color: black;
+      padding: 20px 24px;
+      border: 10px solid goldenrod;
+      border-radius: 6px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      background: lightskyblue;
+    }
   </style>
 </head>
 <body>
@@ -162,18 +179,336 @@ if (user) {
     <a href="/login">Login</a>
 
     <div class="banner-user">
-      Logged in as <span id="nameDisplay"></span>
-      <script>
-        const name = localStorage.getItem("name");
-        document.getElementById("nameDisplay").innerText = name? name : "guest";
-      </script>
+    Logged in as <span id="userDisplay">guest</span>
+    </div>
+
+    <script>
+      fetch('/getUser')
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById("userDisplay").innerText =
+                data.organizerName;
+        })
+        .catch(error => console.error(error));
+    </script>
     </div>
   </div>
   <div class="wrapper">
-    <form id="EventContainer" class="form-card" action="/browse" method="get">
-      
-    </form>
-  </div>
+   <h1>Browse Events</h1>
 
+    <div id="eventsContainer">
+        <p id="loading">Loading events...</p>
+    </div>
+
+    <script>
+
+        // Load all events when the page opens.
+        document.addEventListener("DOMContentLoaded", loadEvents);
+
+
+        // Retrieve events from the backend.
+        async function loadEvents() {
+            const container = document.getElementById("eventsContainer");
+
+            try {
+                const response = await fetch("/api/browse/events");
+
+                const data = await response.json();
+
+                console.log("Events API status:", response.status);
+                console.log("Events API response:", data);
+
+                if (!response.ok) {
+                  throw new Error(data.message || "Server error: " + response.status);
+                }
+
+                if (!response.ok || !data.success) {
+                    throw new Error(data.message || "Failed to load events.");
+                }
+
+                container.innerHTML = "";
+
+                if (data.events.length === 0) {
+                    container.textContent = "There are currently no events.";
+                    return;
+                }
+
+                data.events.forEach(event => {
+                    createEventCard(event);
+                });
+
+            } catch (error) {
+              console.error("Event Loading Error:", error);
+
+              container.textContent = "Error loading events: " + error.message;
+            }
+        }
+
+
+        // Create an individual event box.
+        function createEventCard(event) {
+
+            const container = document.getElementById("eventsContainer");
+
+            const card = document.createElement("div");
+            card.className = "event-card";
+
+            const header = document.createElement("div");
+            header.className = "event-header";
+
+            function createField(label, value, className = "") {
+              const field = document.createElement("div");
+
+              const labelElement = document.createElement("span");
+              labelElement.className = "field-label";
+              labelElement.textContent = label;
+              labelElement.style.fontWeight = "bold";
+
+              const valueElement = document.createElement("span");
+              valueElement.className = className;
+              valueElement.style.fontWeight = "normal";
+              valueElement.textContent =
+                value === null || value === undefined ? "" : value;
+
+              field.appendChild(labelElement);
+              field.appendChild(valueElement);
+
+              return field;
+            }
+
+            const eventDate = event.eventDate
+                ? String(event.eventDate).split("T")[0].slice(0, 10)
+                : "";
+
+            const eventTime = event.eventTime
+                ? String(event.eventTime).slice(0, 5)
+                : "";
+
+            // Display information in order.
+            header.appendChild(
+                createField("Event Name: ", event.eventName, "event-name")
+            );
+
+            header.appendChild(
+                createField("Time: ", eventTime)
+            );
+
+            header.appendChild(
+                createField("Date: ", eventDate)
+            );
+
+            header.appendChild(
+                createField("Address: ", event.address)
+            );
+
+            header.appendChild(
+                createField("Category: ", event.category)
+            );
+
+            header.appendChild(
+                createField("Organizer: ", event.organizerName)
+            );
+
+            header.appendChild(
+                createField(
+                    "Occupancy: ",
+                    `${event.guestCount} / ${event.maxOcc}`,
+                    "occupancy"
+                )
+            );
+
+            card.appendChild(header);
+
+
+            // Expandable event details.
+            const details = document.createElement("div");
+            details.className = "event-details";
+
+            // Itinerary.
+            const itineraryHeading = document.createElement("h3");
+            itineraryHeading.textContent = "Itinerary";
+
+            const itinerary = document.createElement("div");
+            itinerary.className = "itinerary";
+            itinerary.textContent = event.itinerary || "No itinerary provided.";
+
+            details.appendChild(itineraryHeading);
+            details.appendChild(itinerary);
+
+
+            // Guest list heading.
+            const guestHeading = document.createElement("h3");
+            guestHeading.textContent = "Guest List";
+
+            details.appendChild(guestHeading);
+
+            const guestList = document.createElement("div");
+            guestList.className = "guest-list";
+            guestList.textContent = "Loading guests...";
+
+            details.appendChild(guestList);
+
+
+            // Add guest form.
+            const form = document.createElement("form");
+            form.className = "guest-form";
+
+            const formHeading = document.createElement("h3");
+            formHeading.textContent = "Add Your Party";
+
+            const nameLabel = document.createElement("label");
+            nameLabel.textContent = "Party Name";
+
+            const nameInput = document.createElement("input");
+            nameInput.type = "text";
+            nameInput.required = true;
+            nameInput.placeholder = "Enter party name";
+
+            const sizeLabel = document.createElement("label");
+            sizeLabel.textContent = "Party Size";
+
+            const sizeInput = document.createElement("input");
+            sizeInput.type = "number";
+            sizeInput.min = "1";
+            sizeInput.step = "1";
+            sizeInput.required = true;
+            sizeInput.placeholder = "Enter number of people";
+
+            const submitButton = document.createElement("button");
+            submitButton.type = "submit";
+            submitButton.textContent = "Add Guest";
+
+            const message = document.createElement("p");
+            message.className = "guest-message";
+
+            form.appendChild(formHeading);
+            form.appendChild(nameLabel);
+            form.appendChild(nameInput);
+            form.appendChild(sizeLabel);
+            form.appendChild(sizeInput);
+            form.appendChild(submitButton);
+            form.appendChild(message);
+
+            details.appendChild(form);
+
+            card.appendChild(details);
+
+
+            // Toggle details when clicking the event card.
+            card.addEventListener("click", () => {
+                const isOpen = details.style.display === "block";
+
+                details.style.display = isOpen ? "none" : "block";
+
+                if (!isOpen) {
+                    loadGuests(event.eventID, guestList);
+                }
+            });
+
+
+            // Prevent clicks inside the expanded section from closing it.
+            details.addEventListener("click", (e) => {
+                e.stopPropagation();
+            });
+
+
+            // Add guest to database.
+            form.addEventListener("submit", async (e) => {
+                e.preventDefault();
+
+                const partyName = nameInput.value.trim();
+                const partySize = Number(sizeInput.value);
+
+                if (!partyName || !Number.isInteger(partySize) || partySize < 1) {
+                    message.style.color = "red";
+                    message.textContent = "Please enter a valid name and party size.";
+                    return;
+                }
+
+                submitButton.disabled = true;
+                message.style.color = "black";
+                message.textContent = "Adding guest...";
+
+                try {
+                    const response = await fetch("/api/browse/addGuest", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            eventID: event.eventID,
+                            partyName: partyName,
+                            partySize: partySize
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (!response.ok || !data.success) {
+                        throw new Error(data.message || "Could not add guest.");
+                    }
+
+                    message.style.color = "green";
+                    message.textContent = "Guest successfully added!";
+
+                    // Clear form inputs.
+                    form.reset();
+
+                    // Refresh the guest list and occupancy.
+                    await loadGuests(event.eventID, guestList);
+                    await loadEvents();
+
+                } catch (error) {
+                    message.style.color = "red";
+                    message.textContent = error.message;
+                } finally {
+                    submitButton.disabled = false;
+                }
+            });
+
+            container.appendChild(card);
+        }
+
+
+        // Retrieve and display guests for a specific event.
+        async function loadGuests(eventID, guestList) {
+
+            try {
+                const response = await fetch(
+                    `/api/browse/guests/${encodeURIComponent(eventID)}`
+                );
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    throw new Error(data.message || "Could not load guests.");
+                }
+
+                guestList.innerHTML = "";
+
+                if (data.guests.length === 0) {
+                    guestList.textContent = "No guests have registered yet.";
+                    return;
+                }
+
+                data.guests.forEach(guest => {
+
+                    const entry = document.createElement("div");
+                    entry.className = "guest-entry";
+
+                    entry.textContent =
+                        `${guest.partyName} — Party Size: ${guest.partySize}`;
+
+                    guestList.appendChild(entry);
+                });
+
+            } catch (error) {
+                console.error(error);
+                guestList.textContent = "Error loading guest list.";
+            }
+        }
+
+    </script>
+  </div>
 </body>
 </html>

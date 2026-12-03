@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Event</title>
+
+    <style>
+        body {
+            color: gold;
+            background-color: darkmagenta;
+            margin: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        .topnav {
+            padding: 0 10px;
+            display: flex;
+            align-items: center;
+            background-color: rgb(163, 124, 26);
+        }
+
+        .topnav a {
+            color: white;
+            padding: 14px 16px;
+            text-decoration: none;
+        }
+
+        .topnav a:hover {
+            background-color: lightskyblue;
+            color: black;
+        }
+
+        .wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .form-card {
+            color: black;
+            padding: 20px 24px;
+            border: 10px solid goldenrod;
+            border-radius: 6px;
+            background: lightskyblue;
+            width: 350px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 12px;
+        }
+
+        .field label {
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .field input,
+        .field textarea {
+            padding: 7px;
+            font-size: 14px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        button {
+            padding: 8px 14px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            color: white;
+            background: #007bff;
+        }
+
+        #message {
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="topnav">
+        <a href="/">Home</a>
+        <a href="/create">Create Event</a>
+        <a href="/browse">Browse Events</a>
+        <a href="/login">Login</a>
+
+        <div class="banner-user">
+            Logged in as <span id="userDisplay">guest</span>
+        </div>
+
+        <script>
+         fetch('/getUser')
+            .then(response => response.json())
+            .then(data => {
+            document.getElementById("userDisplay").innerText =
+                data.organizerName;
+            })
+            .catch(error => console.error(error));
+        </script>
+        </div>
+    </div>
+
+    <div class="wrapper">
+        <h1>Edit Event</h1>
+
+        <div class="form-card">
+            <form id="editForm">
+                <div class="field">
+                    <label for="eventName">Event Name</label>
+                    <input type="text" id="eventName" required>
+                </div>
+
+                <div class="field">
+                    <label for="eventTime">Time</label>
+                    <input type="time" id="eventTime" required>
+                </div>
+
+                <div class="field">
+                    <label for="eventDate">Date</label>
+                    <input type="date" id="eventDate" required>
+                </div>
+
+                <div class="field">
+                    <label for="address">Address</label>
+                    <input type="text" id="address" required>
+                </div>
+
+                <div class="field">
+                    <label for="category">Category</label>
+                    <input type="text" id="category" required>
+                </div>
+
+                <div class="field">
+                    <label for="maxOcc">Maximum Occupancy</label>
+                    <input type="number" id="maxOcc" min="1" step="1" required>
+                </div>
+
+                <div class="field">
+                    <label for="itinerary">Itinerary</label>
+                    <textarea id="itinerary" rows="5"></textarea>
+                </div>
+
+                <button type="submit">Save Changes</button>
+            </form>
+        </div>
+
+        <p id="message"></p>
+    </div>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const eventID = params.get("eventID");
+
+        document.addEventListener("DOMContentLoaded", loadEvent);
+
+
+        async function loadEvent() {
+            const message = document.getElementById("message");
+
+            if (!eventID) {
+                message.textContent = "No event was selected.";
+                return;
+            }
+
+            try {
+                const response = await fetch(
+                    "/api/browse/events/" + encodeURIComponent(eventID)
+                );
+
+                const data = await response.json();
+
+                if (response.status === 401) {
+                    window.location.href = "/login";
+                    return;
+                }
+
+                if (!response.ok || !data.success) {
+                    throw new Error(data.message || "Could not load event.");
+                }
+
+                const event = data.event;
+
+                document.getElementById("eventName").value =
+                    event.eventName || "";
+
+                document.getElementById("eventTime").value =
+                    event.eventTime ? String(event.eventTime).slice(0, 5) : "";
+
+                document.getElementById("eventDate").value =
+                    event.eventDate
+                        ? String(event.eventDate).split("T")[0].slice(0, 10)
+                        : "";
+
+                document.getElementById("address").value =
+                    event.address || "";
+
+                document.getElementById("category").value =
+                    event.category || "";
+
+                document.getElementById("maxOcc").value =
+                    event.maxOcc || "";
+
+                document.getElementById("itinerary").value =
+                    event.itinerary || "";
+
+                message.textContent = "";
+
+            } catch (error) {
+                message.textContent = error.message;
+            }
+        }
+
+
+        document.getElementById("editForm").addEventListener(
+            "submit",
+            async (e) => {
+                e.preventDefault();
+
+                const updatedEvent = {
+                    eventName: document.getElementById("eventName").value.trim(),
+                    eventTime: document.getElementById("eventTime").value,
+                    eventDate: document.getElementById("eventDate").value,
+                    address: document.getElementById("address").value.trim(),
+                    category: document.getElementById("category").value.trim(),
+                    maxOcc: Number(document.getElementById("maxOcc").value),
+                    itinerary: document.getElementById("itinerary").value.trim()
+                };
+
+                const message = document.getElementById("message");
+
+                try {
+                    const response = await fetch(
+                        "/api/browse/events/" + encodeURIComponent(eventID),
+                        {
+                            method: "PUT",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify(updatedEvent)
+                        }
+                    );
+
+                    const data = await response.json();
+
+                    if (response.status === 401) {
+                        window.location.href = "/login";
+                        return;
+                    }
+
+                    if (!response.ok || !data.success) {
+                        throw new Error(data.message || "Could not update event.");
+                    }
+
+                    message.textContent = "Event updated successfully!";
+
+                    setTimeout(() => {
+                        window.location.href = "/browse/personal";
+                    }, 1000);
+
+                } catch (error) {
+                    message.textContent = error.message;
+                }
+            }
+        );
+    </script>
+</body>
+</html>

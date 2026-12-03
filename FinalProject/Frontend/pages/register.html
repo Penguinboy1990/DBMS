@@ -157,11 +157,18 @@ Final Project* -->
     <a class="active" href="/login">Login</a>
 
     <div class="banner-user">
-      Logged in as <span id="nameDisplay"></span>
-      <script>
-        const name = localStorage.getItem("name");
-        document.getElementById("nameDisplay").innerText = name? name : "guest";
-      </script>
+    Logged in as <span id="userDisplay">guest</span>
+    </div>
+
+    <script>
+      fetch('/getUser')
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById("userDisplay").innerText =
+                data.organizerName;
+        })
+        .catch(error => console.error(error));
+    </script>
     </div>
   </div>
   <div class="wrapper">
@@ -170,8 +177,8 @@ Final Project* -->
     </h1>
     <form id="RegisterForm" class="form-card" action="/register" method="post">
       <div class="field">
-        <label for="name">Name</label>
-        <input type="text" id="name" name="name" placeholder="Enter First and Last Name" required>
+        <label for="oName">Name</label>
+        <input type="text" id="oName" name="organizerName" placeholder="Enter First and Last Name" required>
         <span id="nameError" class="error"></span>
       </div>
 
@@ -183,8 +190,14 @@ Final Project* -->
 
       <div class="field">
         <label for="phone">Phone Number</label>
-        <input type="text" id="phone" name="email" placeholder="Enter Phone Number" required>
+        <input type="text" id="phone" name="phone" placeholder="Enter Phone Number" required>
         <span id="phoneError" class="error"></span>
+      </div>
+
+      <div class="field">
+        <label for="company">Company</label>
+        <input type="text" id="company" name="company" placeholder="Enter Affiliation" required>
+        <span id="companyError" class="error"></span>
       </div>
 
       <div class="field">
@@ -216,17 +229,17 @@ Final Project* -->
   </div>
 
   <script>
-    function validateUsername(username) {
-      if (username === "") {
+    function validateName(oName) {
+      if (oName === "") {
         return "Username cannot be empty";
       }
 
-      if (username.length < 8 || username.length > 40) {
-        return "Username must be between 8 and 40 characters";
+      if (oName.length < 8 || oName.length > 100) {
+        return "Name must be between 8 and 40 characters";
       }
 
       const alphaNum = /^[A-Za-z0-9][A-Za-z0-9 _-]*$/;
-      if (!alphaNum.test(username)) {
+      if (!alphaNum.test(oName)) {
         return "Username must be alphanumeric and may include spaces, hyphens, and underscores (not at start)";
       }
 
@@ -238,8 +251,8 @@ Final Project* -->
         return "Password cannot be empty";
       }
 
-      if (password.length < 8 || password.length > 24) {
-        return "Password must be between 8 and 24 characters";
+      if (password.length < 3 || password.length > 24) {
+        return "Password must be between 3 and 24 characters";
       }
 
       return "";
@@ -266,16 +279,16 @@ Final Project* -->
       let valid = true;
 
       // Clear previous errors
-      document.getElementById("userError").innerText = "";
-      document.getElementById("emailError").innerText = "";
-      document.getElementById("pswError1").innerText = "";
-      document.getElementById("pswError2").innerText = "";
+      document.getElementById("nameError").innerText = "eee";
+      document.getElementById("emailError").innerText = "eee";
+      document.getElementById("pswError1").innerText = "eee";
+      document.getElementById("pswError2").innerText = "eee";
 
       // Username
-      const username = document.getElementById("uname").value.trim();
-      const userErr = validateUsername(username);
-      if (userErr !== "") {
-        document.getElementById("userError").innerText = userErr;
+      const oName = document.getElementById("oName").value.trim();
+      const nameErr = validateName(oName);
+      if (nameErr !== "") {
+        document.getElementById("nameError").innerText = nameErr;
         valid = false;
       }
 

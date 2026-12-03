@@ -9,42 +9,47 @@ async function loginFunction(req, res, next) {
     // Get Username req.body.uname
     // Get Password req.body.psw
     // Get cookie req.body.remember (Either 'on' or DNE)
-    const username = req.body.uname;
+    const email = req.body.email;
     const password = req.body.psw;
     const shouldRemember = req.body.remember;
-    
     // Validate all inputs
-    if(!validateUsername(username)) {
-        return res.status(401).json({ error: 'Invalid username or password.' });
+    if(!validateEmail(email)) {
+        return res.status(401).json({ error: 'Invalid Email' });
     }
 
     if(!validatePassword(password)) {
-        return res.status(401).json({ error: 'Invalid username or password.' });
+        return res.status(401).json({ error: 'Invalid pass.' });
     }
 
     // Return any unnecessary mistakes
 
     // Check if the username exists
-    if (!(await connect.getUserID(username))) {
-        return res.status(401).json({ error: 'Invalid username or password.' });
+    if (!(await connect.getUserID(email))) {
+        return res.status(401).json({ error: 'Invalid user' });
     }
 
+    const passCheck = await connect.getPassword(email);
     
     // Check if the password is incorrect
-    if(inputHash != password_hash) {
-        return res.status(401).json({ error: 'Invalid username or password.' });
+    if(passCheck != password) {
+        return res.status(401).json({ error: 'Invalid password.' });
     }
     
     // Correct Login Info
-    const userID = await connect.getUserID(username);
-    if(userID == -1) {
-        console.log("Unable to grab userID");
+
+    // Store login information in the session
+    req.session.email = email;
+    const organizerID = await connect.getUserID(email);
+    if (!organizerID || organizerID == -1) {
+        console.log("Unable to grab organizerID");
+        return res.status(401).json({ error: 'Invalid user' });
     }
-
-    // Return a cookie with login information (If succeed)
-    req.session.userID = userID;
-    req.session.username = username;
-
+    req.session.organizerID = organizerID;
+    const oName = await connect.getName(organizerID);
+    req.session.organizerName = oName;
+    if (!oName || oName == -1) {
+        return res.status(500).json({ error: 'Unable to retrieve organizer name' });
+    }
     // Change duration depending on remember me
     if(shouldRemember) {
         req.session.cookie.maxAge = 30 * 24 * 60 * 60 * 1000;
@@ -54,21 +59,23 @@ async function loginFunction(req, res, next) {
     // Return an error message otherwise
     req.session.save(err => {
         if (err) return next(err);
-        return res.redirect('/?user=' + username);
+        return res.redirect('/?oName=' + oName);
     });
 
 }
 
 async function registerFunction(req, res, next) {
-    const username = req.body.uname;
+    const oName = req.body.organizerName;
+    const phone = req.body.phone;
     const email = req.body.email;
+    const company = req.body.company;
     const password = req.body.psw1;
     const shouldRemember = req.body.remember;
 
     // User sends username, email, password, remember
 
     // Validate: Username, email, password
-    if(!validateUsername(username)) {
+    if(!validateName(oName)) {
         return res.status(401).json({ error: 'Invalid username.' });
     }
 
@@ -82,18 +89,24 @@ async function registerFunction(req, res, next) {
 
     // Check if the email and username already exists
 
-    // Hash the password
-    const { salt, hash } = hashNewPassword(password);
-
     // Add everything to the database
-    const success = await connect.createUser(username, hash, salt, email);
+    const success = await connect.createUser(oName, phone, email, company, password);
     if (success == -1) {
         return res.status(401).json({ error: 'Error Creating User Account' });
     }
 
     // Return a cookie with login information (If succeed)
-    req.session.userID = {"userID": await connect.getUserID(username)};
-    req.session.username = username;
+    const organizerID = await connect.getUserID(email);
+
+    if (!organizerID || organizerID == -1) {
+        return res.status(500).json({
+            error: 'Unable to retrieve organizer ID'
+        });
+    }
+
+    req.session.organizerID = organizerID;
+    req.session.organizerName = oName;
+    req.session.email = email;
 
     // Change duration depending on remember me
     if(shouldRemember) {
@@ -104,59 +117,51 @@ async function registerFunction(req, res, next) {
     // Return an error message otherwise
     req.session.save(err => {
         if (err) return next(err);
-        return res.redirect('/?user=' + username);
+        return res.redirect('/?oName=' + oName);
     });
 
 }
 
-function validateUsername(username) {
-    // No empty strings
-    if (username == "") {
+function validateName(name) {
+    console.log("Check")
+    if (name == "") {
         return false;
     }
 
     // Check that the length is correct (Must be between 8 and 40)
-    if (username.length < 8 || username.length > 40) {
+    if (name.length < 8 || name.length > 100) {
         return false;
     } 
 
     // Check for illegal inputs (Allow only alpha-numeric + nonstarting spaces, hyphens, and understores)
     const alphaNum = /^[A-Za-z0-9][A-Za-z0-9 _-]*$/
-    return alphaNum.test(username)
+    return alphaNum.test(name)
 }
 
 function validatePassword(password) {
-    // No empty strings
+    
     if (password == "") {
+        console.log("CheckPass1")
         return false;
     }
 
     // Check that the length is correct (Must be between 8 and 24)
-    if (password.length < 8 || password.length > 25) {
+    if (password.length < 3 || password.length > 25) {
+        console.log("CheckPass2")
         return false;
     }
 
-    // Allow any character in the password, we will hash the function so the inputs don't matter
-    return true
+    return true;
 }
 
 function validateEmail(email) {
     if (email == "") {
+        console.log("CheckEmail")
         return false;
     }
 
     const pattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
     return pattern.test(email)
-}
-
-
-
-
-
-// Check if a password matches the hash in the DB
-function verifyPassword(password) {
-    const hashedPassword = crypto.scryptSync(password, salt, 80).toString('hex');
-    return hashedPassword === hash;
 }
 
 module.exports = { loginFunction, registerFunction };

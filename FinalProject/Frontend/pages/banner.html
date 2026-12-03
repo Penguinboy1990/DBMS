@@ -64,10 +64,17 @@ Final Project*/
     <a class="active" href="/login">Login</a>
 
     <div class="banner-user">
-      Logged in as <span id="nameDisplay"></span>
-      <script>
-        const name = localStorage.getItem("name");
-        document.getElementById("nameDisplay").innerText = name? name : "guest";
-      </script>
+    Logged in as <span id="userDisplay">guest</span>
+    </div>
+
+    <script>
+      fetch('/getUser')
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById("userDisplay").innerText =
+                data.organizerName;
+        })
+        .catch(error => console.error(error));
+    </script>
     </div>
   </div>
