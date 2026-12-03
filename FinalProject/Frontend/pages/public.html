@@ -139,12 +139,12 @@ if (user) {
       border: none;
       border-radius: 4px;
       cursor: pointer;
-      background: #007bff;
+      background: darkblue;
       color: #fff;
     }
 
     button[type="submit"]:hover {
-      background: #0056b3;
+      background: blue;
     }
 
     .remember-label {
@@ -392,19 +392,18 @@ if (user) {
             details.appendChild(form);
 
             card.appendChild(details);
-
+            details.style.display = "none";
 
             // Toggle details when clicking the event card.
             card.addEventListener("click", () => {
                 const isOpen = details.style.display === "block";
-
+                
                 details.style.display = isOpen ? "none" : "block";
 
                 if (!isOpen) {
                     loadGuests(event.eventID, guestList);
                 }
             });
-
 
             // Prevent clicks inside the expanded section from closing it.
             details.addEventListener("click", (e) => {

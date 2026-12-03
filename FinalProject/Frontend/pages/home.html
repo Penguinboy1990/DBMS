@@ -71,6 +71,26 @@ Final Project* -->
   .banner-user span{
     margin-left: 4px; 
   }
+    button[type="submit"] {
+      padding: 6px 14px;
+      font-size: 14px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      background: darkblue;
+      color: #fff;
+    }
+
+    button[type="submit"]:hover {
+      background: blue;
+    }
+    .box{
+      padding: 20px 24px;
+      border: 10px solid goldenrod;
+      border-radius: 6px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      background: lightskyblue;
+    }
 </style>
 <body>
   <div class="topnav">
@@ -95,18 +115,27 @@ Final Project* -->
   </div>
 <div class="wrapper">
   <h1>
-    This is our Home
+    Welcome to Eventland
   </h1>
   <p>
-    Don't Track Dirt
+    We hope your stay is breif...
   </p>
   <p>
-  <div class="container">
-    <button type="submit" onclick="location.href='login'" style="display:inline-block; background-color:lightskyblue">
+    Come see our Features!
+  </p>
+  <p>
+  <div class="box">
+    <button type="submit" onclick="location.href='login'" style="display:inline-block;">
         Login
     </button>
-    <button type="submit" onclick="location.href='placeholder'" style="display:inline-block; background-color:lightskyblue">
-        placeholder
+    <button type="submit" onclick="location.href='create'" style="display:inline-block;">
+        Create Event
+    </button>
+    <button type="submit" onclick="location.href='browse'" style="display:inline-block;">
+        Browse Events
+    </button>
+    <button type="submit" onclick="location.href='placeholder'" style="display:inline-block;">
+        ???
     </button>
   </div>
   </p>
