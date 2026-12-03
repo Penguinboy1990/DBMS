@@ -365,7 +365,7 @@ router.delete("/events/:eventID", requireLogin, async (req, res) => {
         console.error("Delete Event Error:", error);
         res.status(500).json({
             success: false,
-            message: "Could not delete event. Check whether it has related guest records."
+            message: "Could not delete event. Nice try, though!"
         });
     }
 });
